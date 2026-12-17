@@ -1911,7 +1911,7 @@ fn process_command_batch(
                         effects.push(SessionEffect::TurnReset);
                         results.push(CommandResultItem {
                             command_id: update.command_id,
-                            status: "executed".to_owned(),
+                            status: "succeeded".to_owned(),
                             code: None,
                         });
                     }
@@ -1922,7 +1922,7 @@ fn process_command_batch(
                         should_hangup = true;
                         results.push(CommandResultItem {
                             command_id: update.command_id,
-                            status: "executed".to_owned(),
+                            status: "succeeded".to_owned(),
                             code: None,
                         });
                     }
@@ -1930,7 +1930,7 @@ fn process_command_batch(
                         effects.push(SessionEffect::ShowLabel(text.clone()));
                         results.push(CommandResultItem {
                             command_id: update.command_id,
-                            status: "executed".to_owned(),
+                            status: "succeeded".to_owned(),
                             code: None,
                         });
                     }
@@ -1938,7 +1938,7 @@ fn process_command_batch(
                         effects.push(SessionEffect::ClearAnnotations);
                         results.push(CommandResultItem {
                             command_id: update.command_id,
-                            status: "executed".to_owned(),
+                            status: "succeeded".to_owned(),
                             code: None,
                         });
                     }
@@ -1954,7 +1954,7 @@ fn process_command_batch(
                         });
                         results.push(CommandResultItem {
                             command_id: update.command_id,
-                            status: "executed".to_owned(),
+                            status: "succeeded".to_owned(),
                             code: None,
                         });
                     }
@@ -1970,7 +1970,7 @@ fn process_command_batch(
                         });
                         results.push(CommandResultItem {
                             command_id: update.command_id,
-                            status: "executed".to_owned(),
+                            status: "succeeded".to_owned(),
                             code: None,
                         });
                     }
@@ -1995,7 +1995,7 @@ fn process_command_batch(
                         });
                         results.push(CommandResultItem {
                             command_id: update.command_id,
-                            status: "executed".to_owned(),
+                            status: "succeeded".to_owned(),
                             code: None,
                         });
                     }
@@ -2014,7 +2014,7 @@ fn process_command_batch(
                         });
                         results.push(CommandResultItem {
                             command_id: update.command_id,
-                            status: "executed".to_owned(),
+                            status: "succeeded".to_owned(),
                             code: None,
                         });
                     }

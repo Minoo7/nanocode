@@ -1613,7 +1613,7 @@ fn run_transceiver_protocol_phase(rng: &mut Rng, digest: &mut u64) -> Result<(),
     let cmd_check = CommandOp::parse("ready");
     let res_item = CommandResultItem {
         command_id: "c1".into(),
-        status: "executed".into(),
+        status: "succeeded".into(),
         code: None,
     };
     let encoded_res = encode_client_event(&ClientEvent::CommandResults {
