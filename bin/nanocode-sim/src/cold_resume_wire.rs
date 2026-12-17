@@ -2204,9 +2204,16 @@ pub fn report(
         seeds.end,
         mutation.name()
     );
-    if failed == 0 {
-        ExitCode::SUCCESS
-    } else {
-        ExitCode::FAILURE
+    match mutation {
+        ColdResumeWireMutation::None if failed == 0 => ExitCode::SUCCESS,
+        ColdResumeWireMutation::None => ExitCode::FAILURE,
+        _ if failed > 0 => {
+            println!("MUTATION {} caught by {failed} seeds", mutation.name());
+            ExitCode::SUCCESS
+        }
+        _ => {
+            println!("MUTATION {} NOT caught", mutation.name());
+            ExitCode::FAILURE
+        }
     }
 }
