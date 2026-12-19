@@ -7,6 +7,7 @@ mod arguments;
 mod attempts;
 mod cells;
 mod cli;
+mod climb;
 mod commands;
 #[cfg(unix)]
 mod cua;
@@ -24,6 +25,7 @@ mod login;
 mod mcp_config;
 mod models;
 mod naming;
+mod nvim;
 mod opencode_console;
 mod opencode_go;
 mod openrouter;
@@ -41,6 +43,7 @@ mod split;
 mod stream;
 mod telemetry;
 mod tempo;
+mod update;
 mod vertex_claude;
 mod view;
 
@@ -294,6 +297,12 @@ fn start<const EXEC: bool>(clients: ModelClients) -> ExitCode {
     if let Some(code) = nanocode_process::read_outputs_if_requested() {
         return code;
     }
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|first| first == "climb")
+    {
+        return climb::main();
+    }
     let entered = std::time::Instant::now();
     let cli = Cli::parse();
     if let Some(code) = fast_command(&cli, &clients) {
@@ -448,6 +457,8 @@ fn start<const EXEC: bool>(clients: ModelClients) -> ExitCode {
             Some(Command::Hand(args)) => hand(args).await,
             #[cfg(unix)]
             Some(Command::Cua(args)) => cua::cua(args).await,
+            #[cfg(unix)]
+            Some(Command::Update) => update::update().await,
             Some(Command::Setup(args)) => setup::setup(args).await,
             Some(Command::Login(args)) if args.opencode => opencode_login().await,
             Some(Command::Login(mut args)) => {

@@ -1,4 +1,4 @@
-pub const COMMANDS: [(&str, &str, &str); 55] = [
+pub const COMMANDS: [(&str, &str, &str); 57] = [
     (
         "/model",
         "[model]",
@@ -33,6 +33,11 @@ pub const COMMANDS: [(&str, &str, &str); 55] = [
         "/btw",
         "[question]",
         "open the side pane: a forked side thread that never interrupts the turn; /btw agent|stop #id for its subagents",
+    ),
+    (
+        "/climb",
+        "[init|run|status|eval ...]",
+        "run nanoclimb here: workers optimize one number in a loop and keep the best result; same arguments as nanocode climb",
     ),
     ("/resume", "", "resume a saved session"),
     (
@@ -165,6 +170,11 @@ pub const COMMANDS: [(&str, &str, &str); 55] = [
         "/mouse",
         "",
         "toggle mouse capture for native text selection",
+    ),
+    (
+        "/vim",
+        "[on|off]",
+        "toggle vim modal editing in the composer",
     ),
     (
         "/help",
@@ -517,13 +527,15 @@ impl App {
                 })
                 .collect(),
             "/harness" | "/theme" | "/login" | "/provider" | "/agents" | "/hands" | "/default"
-            | "/ultrafast" | "/images" | "/sound" | "/statusline" | "/mcp" => listed(extra)
-                .find(|(listed, _, _)| *listed == command)
-                .map(|(_, usage, _)| literal_words(usage))
-                .unwrap_or_default()
-                .into_iter()
-                .map(|word| (word.to_owned(), String::new()))
-                .collect(),
+            | "/ultrafast" | "/images" | "/sound" | "/statusline" | "/mcp" | "/vim" => {
+                listed(extra)
+                    .find(|(listed, _, _)| *listed == command)
+                    .map(|(_, usage, _)| literal_words(usage))
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|word| (word.to_owned(), String::new()))
+                    .collect()
+            }
             _ => Vec::new(),
         }
     }

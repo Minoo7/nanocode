@@ -370,6 +370,8 @@ default_table='
 1 canary_host_interrupt_codex_identified_refused canary:8 --scenario host_interrupt --mutation codex_identified_refused
 1 canary_host_interrupt_claude_identified_refused canary:8 --scenario host_interrupt --mutation claude_identified_refused
 1 canary_host_interrupt_codex_nudge_reply_replaces canary:8 --scenario host_interrupt --mutation codex_nudge_reply_replaces
+1 canary_host_interrupt_generation_eof_retried canary --scenario host_interrupt --mutation generation_eof_retried
+1 canary_host_interrupt_generation_eof_before_selection canary --scenario host_interrupt --mutation generation_eof_before_selection
 1 canary_host_interrupt_turn_rate_limit_unclassified canary --scenario host_interrupt --mutation turn_rate_limit_unclassified
 1 canary_host_interrupt_antigravity_facts_journal_on_store canary:16 --scenario host_interrupt --mutation antigravity_facts_journal_on_store
 1 canary_host_interrupt_antigravity_facts_resume_executes canary:16 --scenario host_interrupt --mutation antigravity_facts_resume_executes
@@ -382,6 +384,7 @@ default_table='
 1 canary_host_interrupt_fenced_log_reused canary:8 --scenario host_interrupt --mutation fenced_log_reused
 4 antigravity_durable pass --scenario antigravity_durable
 2 antigravity_durable_twice pass --scenario antigravity_durable --twice
+1 canary_configured_providers_missing canary:8 --scenario antigravity_durable --mutation configured_providers_missing
 1 canary_antigravity_moved_forgets_results canary:8 --scenario antigravity_durable --mutation antigravity_moved_forgets_results
 1 canary_antigravity_revision_missing canary:8 --scenario antigravity_durable --mutation antigravity_revision_missing
 1 canary_antigravity_host_context_missing canary:8 --scenario antigravity_durable --mutation antigravity_host_context_missing
@@ -444,6 +447,8 @@ default_table='
 1 canary_antigravity_model_retries_keeps_stale canary:8 --scenario antigravity_durable --mutation antigravity_model_retries_keeps_stale
 1 canary_antigravity_neon_alias_unresolved canary:8 --scenario antigravity_durable --mutation antigravity_neon_alias_unresolved
 1 canary_antigravity_routed_session_id_dropped canary:8 --scenario antigravity_durable --mutation antigravity_routed_session_id_dropped
+1 canary_antigravity_user_rules_dropped canary:8 --scenario antigravity_durable --mutation antigravity_user_rules_dropped
+1 canary_antigravity_user_rules_dedupe_dropped canary:8 --scenario antigravity_durable --mutation antigravity_user_rules_dedupe_dropped
 4 antigravity_durable_gatelog pass --scenario antigravity_durable --policy gatelog
 2 antigravity_durable_gatelog_twice pass --scenario antigravity_durable --policy gatelog --twice
 4 inbox_stress pass --scenario inbox_stress
@@ -903,6 +908,7 @@ default_table='
 1 canary_harness_bisect_early_stop_without_tool canary:8 --scenario harness_bisect --mutation early_stop_without_tool
 1 canary_harness_bisect_reset_persistent_budget canary:8 --scenario harness_bisect --mutation reset_persistent_budget
 1 canary_harness_bisect_allow_ultra_for_persistent canary:8 --scenario harness_bisect --mutation allow_ultra_for_persistent
+1 canary_harness_bisect_codex_lite_parallel_tool_calls canary:8 --scenario harness_bisect --mutation codex_lite_parallel_tool_calls
 4 audit_parity pass --scenario audit_parity
 1 audit_parity_twice pass --scenario audit_parity --twice
 1 canary_audit_parity_schema_order_variance canary:8 --scenario audit_parity --mutation schema_order_variance
