@@ -11,10 +11,12 @@ mod output;
 mod placement;
 mod prefix;
 mod priority;
+mod providers;
 mod retry;
 mod steers;
 mod streak;
 mod subscription;
+mod user_rules;
 mod workspace;
 
 use std::{
@@ -100,6 +102,7 @@ pub enum AntigravityMutation {
     NestedResultUnparented,
     BusyIgnored,
     DefaultToolsMissing,
+    ConfiguredProvidersMissing,
     CloseSkipped,
     StepsRepeat,
     SteerBoundaryPerProcess,
@@ -131,11 +134,13 @@ pub enum AntigravityMutation {
     ModelRetriesKeepsStale,
     NeonAliasUnresolved,
     RoutedSessionIdDropped,
+    UserRulesDropped,
+    UserRulesDedupeDropped,
     WebSearchUsesAgent,
 }
 
 impl AntigravityMutation {
-    const ALL: [Self; 62] = [
+    const ALL: [Self; 65] = [
         Self::None,
         Self::MovedForgetsResults,
         Self::ReplayReruns,
@@ -166,6 +171,7 @@ impl AntigravityMutation {
         Self::NestedResultUnparented,
         Self::BusyIgnored,
         Self::DefaultToolsMissing,
+        Self::ConfiguredProvidersMissing,
         Self::CloseSkipped,
         Self::StepsRepeat,
         Self::SteerBoundaryPerProcess,
@@ -197,6 +203,8 @@ impl AntigravityMutation {
         Self::ModelRetriesKeepsStale,
         Self::NeonAliasUnresolved,
         Self::RoutedSessionIdDropped,
+        Self::UserRulesDropped,
+        Self::UserRulesDedupeDropped,
         Self::WebSearchUsesAgent,
     ];
 
@@ -238,6 +246,7 @@ impl AntigravityMutation {
             Self::NestedResultUnparented => "antigravity_nested_result_unparented",
             Self::BusyIgnored => "antigravity_busy_ignored",
             Self::DefaultToolsMissing => "antigravity_default_tools_missing",
+            Self::ConfiguredProvidersMissing => "configured_providers_missing",
             Self::CloseSkipped => "antigravity_close_skipped",
             Self::StepsRepeat => "antigravity_steps_repeat",
             Self::SteerBoundaryPerProcess => "antigravity_steer_boundary_per_process",
@@ -269,6 +278,8 @@ impl AntigravityMutation {
             Self::ModelRetriesKeepsStale => "antigravity_model_retries_keeps_stale",
             Self::NeonAliasUnresolved => "antigravity_neon_alias_unresolved",
             Self::RoutedSessionIdDropped => "antigravity_routed_session_id_dropped",
+            Self::UserRulesDropped => "antigravity_user_rules_dropped",
+            Self::UserRulesDedupeDropped => "antigravity_user_rules_dedupe_dropped",
             Self::WebSearchUsesAgent => "antigravity_web_search_uses_agent",
         }
     }
@@ -295,6 +306,7 @@ impl AntigravityMutation {
             Self::IgnoreWorkspaceOverride => Production::IgnoreWorkspaceOverride,
             Self::BusyIgnored => Production::BusyIgnored,
             Self::DefaultToolsMissing => Production::DefaultToolsMissing,
+            Self::ConfiguredProvidersMissing => Production::ConfiguredProvidersMissing,
             Self::CloseSkipped => Production::CloseSkipped,
             Self::SteerBoundaryPerProcess => Production::SteerBoundaryPerProcess,
             Self::RunSteeredMissing => Production::RunSteeredMissing,
@@ -318,6 +330,8 @@ impl AntigravityMutation {
             Self::CompactionOverflowNotRecovered => Production::CompactionOverflowNotRecovered,
             Self::CodeModeReminded => Production::CodeModeReminded,
             Self::CancelAdmissionSkipsAttempt => Production::CancelAdmissionSkipsAttempt,
+            Self::UserRulesDropped => Production::UserRulesDropped,
+            Self::UserRulesDedupeDropped => Production::UserRulesDedupeDropped,
             Self::RoutedSessionIdDropped
             | Self::NeonAliasUnresolved
             | Self::RetryHintKept
@@ -411,6 +425,7 @@ impl AntigravityMutation {
             | Self::NestedResultUnparented
             | Self::BusyIgnored
             | Self::DefaultToolsMissing
+            | Self::ConfiguredProvidersMissing
             | Self::CloseSkipped
             | Self::StepsRepeat
             | Self::SteerBoundaryPerProcess
@@ -442,6 +457,8 @@ impl AntigravityMutation {
             | Self::ModelRetriesKeepsStale
             | Self::NeonAliasUnresolved
             | Self::RoutedSessionIdDropped
+            | Self::UserRulesDropped
+            | Self::UserRulesDedupeDropped
             | Self::WebSearchUsesAgent => Types::None,
         }
     }
@@ -1573,6 +1590,12 @@ fn simulate(seed: u64, mutation: AntigravityMutation) -> Outcome {
     stats.model_calls += calls;
     digest = fnv(digest, &calls.to_le_bytes());
     wrong.extend(errors);
+    let (calls, errors) = user_rules::simulate(seed);
+    stats.cases += 6;
+    stats.epochs += 1;
+    stats.model_calls += calls;
+    digest = fnv(digest, &calls.to_le_bytes());
+    wrong.extend(errors);
     let (calls, errors) = clearing::simulate(seed);
     stats.cases += 2;
     stats.epochs += 2;
@@ -1601,6 +1624,10 @@ fn simulate(seed: u64, mutation: AntigravityMutation) -> Outcome {
     wrong.extend(environment::simulate(seed));
     wrong.extend(check_pricing());
     wrong.extend(subscription::simulate(seed));
+    wrong.extend(providers::simulate(
+        seed,
+        mutation == AntigravityMutation::ConfiguredProvidersMissing,
+    ));
     nanocode_backend_antigravity::sim::mutate(Production::None);
     nanocode_backend_antigravity_client::sim::mutate(
         nanocode_backend_antigravity_client::sim::Mutation::None,
