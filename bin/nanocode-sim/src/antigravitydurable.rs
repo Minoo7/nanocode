@@ -16,6 +16,7 @@ mod retry;
 mod steers;
 mod streak;
 mod subscription;
+mod user_rules;
 mod workspace;
 
 use std::{
@@ -133,10 +134,12 @@ pub enum AntigravityMutation {
     ModelRetriesKeepsStale,
     NeonAliasUnresolved,
     RoutedSessionIdDropped,
+    UserRulesDropped,
+    UserRulesDedupeDropped,
 }
 
 impl AntigravityMutation {
-    const ALL: [Self; 62] = [
+    const ALL: [Self; 64] = [
         Self::None,
         Self::MovedForgetsResults,
         Self::ReplayReruns,
@@ -199,6 +202,8 @@ impl AntigravityMutation {
         Self::ModelRetriesKeepsStale,
         Self::NeonAliasUnresolved,
         Self::RoutedSessionIdDropped,
+        Self::UserRulesDropped,
+        Self::UserRulesDedupeDropped,
     ];
 
     pub fn parse(name: &str) -> Option<Self> {
@@ -271,6 +276,8 @@ impl AntigravityMutation {
             Self::ModelRetriesKeepsStale => "antigravity_model_retries_keeps_stale",
             Self::NeonAliasUnresolved => "antigravity_neon_alias_unresolved",
             Self::RoutedSessionIdDropped => "antigravity_routed_session_id_dropped",
+            Self::UserRulesDropped => "antigravity_user_rules_dropped",
+            Self::UserRulesDedupeDropped => "antigravity_user_rules_dedupe_dropped",
         }
     }
 
@@ -320,6 +327,8 @@ impl AntigravityMutation {
             Self::CompactionOverflowNotRecovered => Production::CompactionOverflowNotRecovered,
             Self::CodeModeReminded => Production::CodeModeReminded,
             Self::CancelAdmissionSkipsAttempt => Production::CancelAdmissionSkipsAttempt,
+            Self::UserRulesDropped => Production::UserRulesDropped,
+            Self::UserRulesDedupeDropped => Production::UserRulesDedupeDropped,
             Self::RoutedSessionIdDropped
             | Self::NeonAliasUnresolved
             | Self::RetryHintKept
@@ -440,7 +449,9 @@ impl AntigravityMutation {
             | Self::RetryHintKept
             | Self::ModelRetriesKeepsStale
             | Self::NeonAliasUnresolved
-            | Self::RoutedSessionIdDropped => Types::None,
+            | Self::RoutedSessionIdDropped
+            | Self::UserRulesDropped
+            | Self::UserRulesDedupeDropped => Types::None,
         }
     }
 
@@ -1548,6 +1559,12 @@ fn simulate(seed: u64, mutation: AntigravityMutation) -> Outcome {
     wrong.extend(errors);
     let (calls, errors) = prefix::simulate(seed);
     stats.cases += 1;
+    stats.epochs += 1;
+    stats.model_calls += calls;
+    digest = fnv(digest, &calls.to_le_bytes());
+    wrong.extend(errors);
+    let (calls, errors) = user_rules::simulate(seed);
+    stats.cases += 6;
     stats.epochs += 1;
     stats.model_calls += calls;
     digest = fnv(digest, &calls.to_le_bytes());
