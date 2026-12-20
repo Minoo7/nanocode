@@ -1014,6 +1014,9 @@ default_table='
 1 canary_cold_resume_wire_gates_preloaded_tools_unbound canary:4 --scenario cold_resume_wire --mutation gates_preloaded_tools_unbound
 1 canary_prompt_cache_pi_google_raw_thoughts_echoed canary:8 --scenario prompt_cache --mutation pi_google_raw_thoughts_echoed
 1 canary_prompt_cache_pi_google_session_id_omitted canary:8 --scenario prompt_cache --mutation pi_google_session_id_omitted
+1 canary_prompt_cache_pi_prompt_file_dropped canary:8 --scenario prompt_cache --mutation pi_prompt_file_dropped
+1 canary_prompt_cache_pi_tool_file_dropped canary:8 --scenario prompt_cache --mutation pi_tool_file_dropped
+1 canary_prompt_cache_pi_gemma_file_sent canary:8 --scenario prompt_cache --mutation pi_gemma_file_sent
 # catalogs_decoded_per_load: OneLog-only: log_common::shared::shared_catalog, reached from OneLog and the OneLog thread scope's ThreadJournals; GateCells keeps no shared catalog.
 # model_out_uncounted: TurnLog-only (--policy turnlog); GateLog is the only durability design.
 # journal_loads_finished: OneLog-only: the OneLog thread scope's ThreadJournals load; GateCells loads a session's cells row whole.
