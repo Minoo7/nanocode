@@ -624,6 +624,14 @@ fn prompt_to_contents(prompt: &Prompt) -> Vec<PiContent> {
                             });
                         }
                     }
+                    UserInput::File {
+                        file_data,
+                        filename,
+                    } => {
+                        if !crate::sim::mutated(crate::sim::Mutation::PromptFileDropped) {
+                            blocks.push(PiContent::from_file_data(file_data, filename.as_deref()));
+                        }
+                    }
                     _ => {}
                 }
             }

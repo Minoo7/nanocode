@@ -64,6 +64,12 @@ pub enum PiContent {
         mime_type: String,
         data: String,
     },
+    File {
+        mime_type: String,
+        data: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        filename: Option<String>,
+    },
     Thinking {
         thinking: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -85,6 +91,43 @@ pub enum PiContent {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         tool_call_id: Option<String>,
     },
+}
+
+pub(crate) const PDF_MIME_TYPE: &str = "application/pdf";
+
+impl PiContent {
+    #[must_use]
+    pub(crate) fn from_file_data(file_data: &str, filename: Option<&str>) -> Self {
+        let parsed = file_data
+            .strip_prefix("data:")
+            .and_then(|rest| rest.split_once(";base64,"));
+        match parsed {
+            Some((mime_type, data)) if !mime_type.is_empty() && !data.is_empty() => Self::File {
+                mime_type: mime_type.to_owned(),
+                data: data.to_owned(),
+                filename: filename.map(ToOwned::to_owned),
+            },
+            _ => Self::Text {
+                text: format!(
+                    "[file omitted: {} is not a base64 data URL]",
+                    file_label(filename)
+                ),
+            },
+        }
+    }
+}
+
+fn file_label(filename: Option<&str>) -> &str {
+    filename
+        .filter(|name| !name.is_empty())
+        .unwrap_or("an attached file")
+}
+
+pub(crate) fn file_notice(mime_type: &str, filename: Option<&str>) -> String {
+    format!(
+        "[file omitted: this model cannot read {} ({mime_type})]",
+        file_label(filename)
+    )
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -415,6 +458,7 @@ fn estimate_block_chars(block: &PiContent) -> usize {
     match block {
         PiContent::Text { text } => text.len(),
         PiContent::Image { .. } => 4800,
+        PiContent::File { data, .. } => data.len(),
         PiContent::Thinking { thinking, .. } => thinking.len(),
         PiContent::RedactedThinking { data } => data.len() / 4,
         PiContent::ReasoningItem { .. } => 512,

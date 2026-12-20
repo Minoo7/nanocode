@@ -81,6 +81,9 @@ pub enum PromptCacheMutation {
     PiOpenAiFunctionCallOmitsStatus,
     PiGoogleRawThoughtsEchoed,
     PiGoogleSessionIdOmitted,
+    PiPromptFileDropped,
+    PiToolFileDropped,
+    PiGemmaFileSent,
 }
 
 impl PromptCacheMutation {
@@ -154,6 +157,9 @@ impl PromptCacheMutation {
         Self::PiOpenAiFunctionCallOmitsStatus,
         Self::PiGoogleRawThoughtsEchoed,
         Self::PiGoogleSessionIdOmitted,
+        Self::PiPromptFileDropped,
+        Self::PiToolFileDropped,
+        Self::PiGemmaFileSent,
     ];
 
     pub fn parse(name: &str) -> Option<Self> {
@@ -251,6 +257,9 @@ impl PromptCacheMutation {
             Self::PiOpenAiFunctionCallOmitsStatus => "pi_openai_function_call_omits_status",
             Self::PiGoogleRawThoughtsEchoed => "pi_google_raw_thoughts_echoed",
             Self::PiGoogleSessionIdOmitted => "pi_google_session_id_omitted",
+            Self::PiPromptFileDropped => "pi_prompt_file_dropped",
+            Self::PiToolFileDropped => "pi_tool_file_dropped",
+            Self::PiGemmaFileSent => "pi_gemma_file_sent",
         }
     }
 
@@ -600,6 +609,19 @@ impl PromptCacheMutation {
                 nanocode_backend_pi::sim::mutate(
                     nanocode_backend_pi::sim::Mutation::GoogleSessionIdOmitted,
                 );
+            }
+            Self::PiPromptFileDropped => {
+                nanocode_backend_pi::sim::mutate(
+                    nanocode_backend_pi::sim::Mutation::PromptFileDropped,
+                );
+            }
+            Self::PiToolFileDropped => {
+                nanocode_backend_pi::sim::mutate(
+                    nanocode_backend_pi::sim::Mutation::ToolFileDropped,
+                );
+            }
+            Self::PiGemmaFileSent => {
+                nanocode_backend_pi::sim::mutate(nanocode_backend_pi::sim::Mutation::GemmaFileSent);
             }
         }
     }
