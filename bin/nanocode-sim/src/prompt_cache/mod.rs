@@ -84,6 +84,8 @@ pub enum PromptCacheMutation {
     PiPromptFileDropped,
     PiToolFileDropped,
     PiGemmaFileSent,
+    PiGemmaFileEstimated,
+    PiFileEstimatedByLength,
 }
 
 impl PromptCacheMutation {
@@ -160,6 +162,8 @@ impl PromptCacheMutation {
         Self::PiPromptFileDropped,
         Self::PiToolFileDropped,
         Self::PiGemmaFileSent,
+        Self::PiGemmaFileEstimated,
+        Self::PiFileEstimatedByLength,
     ];
 
     pub fn parse(name: &str) -> Option<Self> {
@@ -260,6 +264,8 @@ impl PromptCacheMutation {
             Self::PiPromptFileDropped => "pi_prompt_file_dropped",
             Self::PiToolFileDropped => "pi_tool_file_dropped",
             Self::PiGemmaFileSent => "pi_gemma_file_sent",
+            Self::PiGemmaFileEstimated => "pi_gemma_file_estimated",
+            Self::PiFileEstimatedByLength => "pi_file_estimated_by_length",
         }
     }
 
@@ -622,6 +628,16 @@ impl PromptCacheMutation {
             }
             Self::PiGemmaFileSent => {
                 nanocode_backend_pi::sim::mutate(nanocode_backend_pi::sim::Mutation::GemmaFileSent);
+            }
+            Self::PiGemmaFileEstimated => {
+                nanocode_backend_pi::sim::mutate(
+                    nanocode_backend_pi::sim::Mutation::GemmaFileEstimated,
+                );
+            }
+            Self::PiFileEstimatedByLength => {
+                nanocode_backend_pi::sim::mutate(
+                    nanocode_backend_pi::sim::Mutation::FileEstimatedByLength,
+                );
             }
         }
     }
